@@ -1,6 +1,7 @@
 import { createAuthRepository } from "~/repositories/auth/auth";
 import { createSubcriptionReposity } from "~/repositories/subscription/subscription";
 import { createOrganizationRepository } from "~/repositories/organization/organization";
+import { ApplicationRepository } from "~/repositories/application/application";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig();
@@ -45,5 +46,5 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
     },
   });
-  return { provide: { auth: createAuthRepository(api),subscription:createSubcriptionReposity(api), organization: createOrganizationRepository(api) } };
+  return { provide: { auth: createAuthRepository(api),subscription:createSubcriptionReposity(api), organization: createOrganizationRepository(api), app:ApplicationRepository(api) } };
 });

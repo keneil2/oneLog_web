@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-[540px] rounded-[5px] border border-default bg-neutral-900 p-10">
+  <div class="w-full max-w-[540px] rounded-[5px] border border-default bg-neutral-900 p-10" v-if="!isSubmitted">
     <header class="mb-8 flex flex-col gap-2">
       <h1 class="text-[26px] leading-[1.15] font-semibold tracking-[-0.03em] text-highlighted">
         Create your organization
@@ -7,7 +7,7 @@
       <p class="text-[14px] text-muted">Your projects, logs and team will live here.</p>
     </header>
 
-    <UForm :schema="schema" :state="state" class="flex flex-col gap-6" @submit="onSubmit">
+    <UForm :schema="schema" :state="state" class="flex flex-col gap-6" @submit="onSubmit" >
       <div class="flex items-center gap-3 rounded-[5px] border border-default bg-neutral-950 px-4 py-3">
         <UBadge :label="currentSubscription?.subscription_name" color="primary" variant="subtle" size="sm" class="uppercase" />
         <span class="text-sm font-medium text-highlighted">plan</span>
@@ -68,7 +68,8 @@ import  { z } from "zod";
 const { success } = useNotify();
 const { $subscription, $organization } = useNuxtApp();
 const emit = defineEmits<{
-  changePlan:[]
+  changePlan:[],
+  organizationCreated:boolean
 }>();
 
 const currentSubscription = ref({
@@ -93,6 +94,8 @@ onMounted(async () => {
   await getCurrentSubscription();
 });
 
+const isSubmitted = ref(false);
+
 async function onSubmit() {
 
   const formData = new FormData();
@@ -103,6 +106,8 @@ async function onSubmit() {
   const response = await $organization.createOrganization(formData);
   if (response.success) {
     success(response.message);
+    isSubmitted.value = true;
+    emit("organizationCreated");
   }
 }
 
@@ -110,8 +115,8 @@ const schema = z.object({
   name:z.string("Organization Name is required").min(1, "Organization Name is required"),
   icon:z.file().mime(["image/jpeg","image/png"]).max(2 * 1024 * 1024, "Icon must be 2MB or smaller").optional(),
   type:z.enum(["individual", "company", "personal"], {
-  message: "Please select a type",
-}),
+  message: "Please select a type"
+}).default("company"),
   billing_address:z.string().optional()
 })
 const organizationTypes = [ "individual","company", "personal"];
